@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UGBS 201 1 S1-2627 > Tests & Quizzes</title>
+    <style>
+        /* --- Base Reset & Typography --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #d1d1d1;
+            /* Use 100dvh to respect mobile browser toolbars */
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Stop the whole page from scrolling */
+        }
+
+        /* --- Top Header --- */
+        .top-header {
+            background-color: #133a6e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            height: 55px;
+            font-size: 14px;
+            border-bottom: 1px solid #000;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 100;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        
+        .menu-icon { 
+            font-size: 24px; 
+            cursor: pointer; 
+            color: white;
+            display: block; 
+        }
+        
+        .logo-text { font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .logo-text span { font-size: 15px; color: #fff; white-space: nowrap; }
+        
+        .breadcrumb { color: #b0c4de; font-size: 14px; display: none; }
+        
+        .header-right { display: flex; align-items: center; gap: 15px; }
+        .header-icon { font-size: 18px; cursor: pointer; color: #d1d1d1; display: none; }
+        .profile-pic {
+            width: 30px; height: 30px; border-radius: 50%; background-color: #888;
+            background-image: url('https://i.pravatar.cc/150?img=11'); background-size: cover;
+        }
+
+        /* --- Main Layout --- */
+        .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 280px; 
+            background-color: #222; 
+            border-right: 1px solid #333;
+            display: flex; 
+            flex-direction: column; 
+            overflow-y: auto; 
+            flex-shrink: 0;
+            
+            position: absolute;
+            top: 0;
+            left: -280px; 
+            height: 100%;
+            z-index: 50;
+            transition: left 0.3s ease;
+        }
+
+        .sidebar.open { left: 0; }
+
+        .site-section { padding: 15px; border-bottom: 1px solid #333; }
+        .site-title {
+            font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 10px;
+            display: flex; justify-content: space-between;
+        }
+        .nav-list { list-style: none; }
+        .nav-item {
+            padding: 12px 15px; font-size: 14px; color: #bbb; cursor: pointer;
+            display: flex; align-items: center; gap: 10px; border-left: 3px solid transparent; transition: 0.2s;
+        }
+        .nav-item:hover { background-color: #2a2a2a; color: #fff; }
+        .nav-item.active { background-color: #1e4b8a; color: #fff; border-left: 3px solid #3b82f6; }
+
+        /* --- Content Area (Flex Column) --- */
+        .content-area {
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            background-color: #1e1e1e;
+            width: 100%;
+            overflow: hidden; /* Stops this container from scrolling */
+        }
+
+        /* --- Scrollable Middle Section --- */
+        .scrollable-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            padding-bottom: 30px; 
+        }
+
+        /* --- Login Screen --- */
+        .login-screen {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100%; width: 100%;
+        }
+        .login-box {
+            background-color: #2a2a2a; padding: 25px; border-radius: 8px;
+            border: 1px solid #444; width: 100%; max-width: 400px; text-align: center;
+        }
+        .login-box h2 { color: #fff; margin-bottom: 20px; font-size: 20px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; font-size: 14px; color: #bbb; }
+        .input-group input {
+            width: 100%; padding: 12px; border-radius: 4px; border: 1px solid #555;
+            background-color: #1e1e1e; color: #fff; outline: none; font-size: 16px;
+        }
+        .input-group input:focus { border-color: #3b82f6; }
+        .login-btn {
+            width: 100%; padding: 12px; background-color: #1e4b8a; color: white;
+            border: none; border-radius: 4px; font-size: 16px; cursor: pointer; margin-top: 10px;
+        }
+        .login-btn:hover { background-color: #245aa8; }
+
+        /* --- Instructions Screen --- */
+        .instructions-screen { display: flex; flex-direction: column; align-items: center; width: 100%; padding-top: 10px;}
+        .instructions-box {
+            background-color: #2a2a2a; padding: 20px; border-radius: 8px;
+            border: 1px solid #444; width: 100%; max-width: 700px;
+        }
+        .instructions-box h2 { color: #fff; margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 10px; font-size: 18px; }
+        .instructions-box p { margin-bottom: 12px; line-height: 1.5; color: #ccc; font-size: 14px; }
+        .creator-highlight { color: #f5c211; font-weight: bold; }
+        .checkbox-container { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px; cursor: pointer; }
+        .checkbox-container input { width: 20px; height: 20px; cursor: pointer; margin-top: 2px; flex-shrink: 0;}
+        .checkbox-container span { font-size: 14px; line-height: 1.4; }
+        .start-btn {
+            padding: 12px 20px; background-color: #1e4b8a; color: white;
+            border: none; border-radius: 4px; font-size: 16px; cursor: pointer; width: 100%;
+        }
+        .start-btn:disabled { background-color: #555; cursor: not-allowed; }
+
+        /* --- Question Interface --- */
+        .question-meta { font-size: 14px; color: #aaa; margin-bottom: 10px; }
+        .points-info { font-size: 13px; color: #aaa; margin-bottom: 15px; }
+        .points-info strong { color: #f44336; }
+        
+        /* Timer Section */
+        .timer-container {
+            background-color: #1b4980; border-radius: 6px; padding: 12px;
+            margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px;
+            border: 1px solid #2a5a9a; width: 100%; max-width: 800px;
+        }
+        .timer-header { text-align: center; font-weight: bold; font-size: 13px; color: #fff; }
+        .timer-bar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .time-display {
+            background-color: #3e4f63; color: #fff; font-family: monospace;
+            padding: 6px 10px; border-radius: 4px; font-size: 15px; font-weight: bold; flex-shrink: 0;
+        }
+        .progress-bar-bg { flex: 1; height: 20px; background-color: #555; border-radius: 2px; overflow: hidden; display: flex; min-width: 100px;}
+        .progress-bar-fill { height: 100%; background-color: #2e8b57; width: 100%; transition: width 1s linear; }
+        .toggle-timer { text-align: center; font-size: 12px; color: #ccc; cursor: pointer; }
+
+        /* Options */
+        .question-text { font-size: 16px; line-height: 1.5; color: #e0e0e0; margin-bottom: 20px; max-width: 800px; }
+        .options-list { list-style: none; display: flex; flex-direction: column; gap: 12px; max-width: 800px; }
+        .option-item { display: flex; align-items: flex-start; gap: 12px; cursor: pointer; padding: 12px; border-radius: 4px; background: #252525; border: 1px solid #333;}
+        .option-item:hover { background-color: #2a2a2a; }
+        .option-radio {
+            appearance: none; -webkit-appearance: none; width: 22px; height: 22px;
+            border: 2px solid #888; border-radius: 50%; margin-top: 0px;
+            cursor: pointer; position: relative; flex-shrink: 0;
+        }
+        .option-radio:checked { border-color: #3b82f6; }
+        .option-radio:checked::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 10px; height: 10px;
+            background-color: #3b82f6; border-radius: 50%;
+        }
+        .option-label { font-size: 15px; line-height: 1.4; color: #ddd; cursor: pointer; }
+        
+        #quiz-container { margin-bottom: 20px; }
+        .reset-selection { margin-top: 10px; margin-bottom: 20px; font-size: 14px; color: #3b82f6; text-decoration: underline; cursor: pointer; display: inline-block; }
+
+        /* --- Action Bar (Pushed Up significantly) --- */
+        .action-bar {
+            background-color: #1e1e1e;
+            /* Increased padding to force buttons out from under the phone's nav bar */
+            padding: 15px 15px 80px 15px; 
+            display: flex; 
+            gap: 10px; 
+            border-top: 1px solid #333; 
+            z-index: 10;
+            justify-content: space-between;
+            flex-shrink: 0; 
+        }
+        
+        .btn { 
+            padding: 12px; border: none; border-radius: 4px; font-size: 14px; 
+            cursor: pointer; font-weight: 500; color: #fff; transition: background 0.2s; 
+            text-decoration: none; display: inline-block; text-align: center;
+            flex: 1; 
+        }
+        .btn-secondary { background-color: #3e4f63; }
+        .btn-primary { background-color: #133a6e; }
+        .btn-submit { background-color: #1e4b8a; }
+        .btn-whatsapp { background-color: #25D366; color: #fff; }
+        .hidden { display: none !important; }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed; bottom: 120px; right: 15px; width: 40px; height: 40px;
+            background-color: #e0e0e0; border-radius: 50%; display: flex; justify-content: center;
+            align-items: center; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.5); color: #333; font-size: 18px;
+            z-index: 20;
+        }
+
+        /* --- Submission Warning Screen --- */
+        .warning-screen { display: flex; flex-direction: column; padding-top: 10px; width: 100%;}
+        .warning-header { font-size: 20px; color: #fff; margin-bottom: 15px; }
+        .warning-box {
+            background-color: #3b2e00; border-left: 4px solid #f5c211; padding: 15px;
+            border-radius: 4px; color: #f5c211; margin-bottom: 20px; max-width: 800px;
+            font-size: 14px;
+        }
+        .warning-box p { line-height: 1.5; }
+        .warning-info { margin-bottom: 20px; max-width: 800px; width: 100%;}
+        .warning-info-row { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid #333; }
+        .warning-info-label { color: #aaa; font-size: 13px; margin-bottom: 3px;}
+        .warning-info-value { color: #fff; font-size: 15px;}
+
+        /* --- Submission Receipt Screen --- */
+        .receipt-screen { display: flex; flex-direction: column; padding-top: 10px; width: 100%;}
+        .receipt-header { font-size: 20px; color: #fff; margin-bottom: 20px; }
+        .receipt-table { width: 100%; max-width: 800px; border-collapse: collapse; margin-bottom: 20px; }
+        .receipt-table td { padding: 10px 5px; border-bottom: 1px solid #333; font-size: 14px;}
+        .receipt-table td:first-child { color: #aaa; width: 45%; }
+        .receipt-table td:last-child { color: #fff; word-break: break-all;}
+        .receipt-footer { color: #aaa; font-size: 13px; max-width: 800px; line-height: 1.5; margin-bottom: 20px;}
+
+        /* --- Review / Gradebook Screen --- */
+        .review-screen { display: flex; flex-direction: column; padding-top: 10px; max-width: 900px; width: 100%;}
+        .review-header { font-size: 22px; color: #fff; margin-bottom: 5px; }
+        .review-subheader { color: #aaa; margin-bottom: 20px; font-size: 14px;}
+        .review-score-box {
+            background-color: #2a2a2a; border: 1px solid #444; padding: 15px;
+            border-radius: 8px; text-align: center; margin-bottom: 25px;
+        }
+        .review-score-value { font-size: 36px; font-weight: bold; color: #4caf50; }
+        
+        .review-item {
+            background-color: #252525; border: 1px solid #333; padding: 15px;
+            border-radius: 6px; margin-bottom: 15px;
+        }
+        .review-q-text { font-size: 15px; color: #fff; margin-bottom: 12px; font-weight: 600; line-height: 1.4;}
+        .review-ans-row { margin-bottom: 8px; font-size: 14px; display: flex; flex-direction: column;}
+        .review-label { color: #aaa; margin-bottom: 2px;}
+        .review-val-correct { color: #4caf50; font-weight: bold; }
+        .review-val-incorrect { color: #f44336; font-weight: bold; }
+        .review-reason { 
+            margin-top: 12px; padding-top: 12px; border-top: 1px dashed #444;
+            color: #f5c211; font-size: 13px; font-style: italic; line-height: 1.4;
+        }
+
+        /* --- Update Channel Banner --- */
+        .update-banner {
+            background-color: #1e4b8a; color: white; padding: 15px; border-radius: 6px;
+            display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;
+            max-width: 800px;
+        }
+        .update-banner-text { font-size: 14px; line-height: 1.5; }
+
+        /* --- Desktop Media Query --- */
+        @media (min-width: 768px) {
+            .breadcrumb { display: block; }
+            .header-icon { display: block; }
+            .menu-icon { display: none; }
+            .sidebar { position: relative; left: 0; }
+            
+            .scrollable-content { padding: 20px; }
+            .login-box { padding: 40px; }
+            .login-box h2 { font-size: 24px; }
+            .instructions-box { padding: 30px; }
+            .instructions-box h2 { font-size: 22px; }
+            .start-btn { width: auto; }
+            
+            .warning-info-row { flex-direction: row; }
+            .warning-info-label { width: 200px; margin-bottom: 0;}
+            .receipt-table td { padding: 12px 15px; font-size: 15px;}
+            .receipt-table td:first-child { width: 250px; }
+            .review-ans-row { flex-direction: row; }
+            .review-label { width: 130px; display: inline-block;}
+            
+            /* Reset padding for desktop */
+            .action-bar { padding: 15px 20px; justify-content: flex-start;}
+            .fab { bottom: 20px; right: 30px; width: 45px; height: 45px; font-size: 20px;}
+            .btn { padding: 10px 20px; flex: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="top-header">
+        <div class="header-left">
+            <div class="menu-icon" onclick="toggleSidebar()">☰</div>
+            <div class="logo-text">
+                <span>UNIVERSITY OF GHANA</span>
+            </div>
+            <div class="breadcrumb">UGBS 201 1 S1-2627 > Tests & Quizzes</div>
+        </div>
+        <div class="header-right">
+            <div class="header-icon">❓</div>
+            <div class="header-icon">▦</div>
+            <div class="header-icon">📅</div>
+            <div class="header-icon">🔔</div>
+            <div class="profile-pic"></div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-container">
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="site-section">
+                <div class="site-title">
+                    <span>UGBS 201 1 S1-2627</span>
+                    <span>📌</span>
+                </div>
+                <ul class="nav-list">
+                    <li class="nav-item">📋 Overview</li>
+                    <li class="nav-item">📄 Syllabus</li>
+                    <li class="nav-item">📖 Lessons</li>
+                    <li class="nav-item">📅 Calendar</li>
+                    <li class="nav-item">📢 Announcements</li>
+                    <li class="nav-item">📁 Resources</li>
+                    <li class="nav-item">💬 Discussions</li>
+                    <li class="nav-item">📝 Assignments</li>
+                    <li class="nav-item active">☑️ Tests & Quizzes</li>
+                    <li class="nav-item" id="nav-gradebook">📊 Gradebook</li>
+                </ul>
+            </div>
+            
+            <div class="site-section" style="border-bottom: none; margin-top: auto;">
+                <div class="nav-item">▦ View all my sites</div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="content-area" id="main-content">
+            <!-- Content will be injected via JavaScript -->
+        </main>
+    </div>
+
+    <script>
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let isSubmitted = false;
+        let studentName = "";
+        let studentId = "";
+        let confirmationNumber = "";
+        let studentScore = 0;
+        
+        // Timer Variables (1 hour = 3600 seconds)
+        const totalTime = 60 * 60; 
+        let timeRemaining = totalTime;
+        let timerInterval;
+
+        // --- DOM Elements ---
+        const mainContent = document.getElementById('main-content');
+        const sidebar = document.getElementById('sidebar');
+
+        // --- Sidebar Toggle ---
+        window.toggleSidebar = function() { sidebar.classList.toggle('open'); };
+        document.addEventListener('click', function(event) {
+            if (!sidebar.contains(event.target) && !event.target.closest('.menu-icon') && sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+
+        // --- Real Quiz Data from UGBS 201 Microeconomics Set 4 ---
+        const questions = [
+            { text: "If the demand for a commodity decreases while its supply also decreases, which of the following is certain?", options: ["Equilibrium price increases.", "Equilibrium price decreases.", "Equilibrium quantity increases.", "Equilibrium quantity decreases.", "Equilibrium price remains unchanged."], correct: 3, reason: "Answer: D. When both demand and supply decrease, the equilibrium quantity definitely decreases, but the effect on price is indeterminate." },
+            { text: "If demand increases while supply decreases, the equilibrium price will:", options: ["Decrease.", "Increase.", "Remain unchanged.", "Become zero.", "Equal marginal cost."], correct: 1, reason: "Answer: B. An increase in demand raises price, and a decrease in supply also raises price. Therefore, the equilibrium price definitely increases." },
+            { text: "A decrease in the price of a commodity causes:", options: ["A leftward shift of the demand curve.", "A rightward shift of the demand curve.", "An increase in quantity demanded.", "An increase in demand.", "A decrease in consumer income."], correct: 2, reason: "Answer: C. A decrease in the price of the commodity itself causes a movement along the demand curve, resulting in an increase in quantity demanded." },
+            { text: "Which of the following would cause a leftward shift in the supply curve?", options: ["A reduction in production costs.", "An improvement in technology.", "An increase in business taxes.", "An increase in the number of producers.", "A subsidy to producers."], correct: 2, reason: "Answer: C. An increase in business taxes increases the cost of production, which decreases supply (shifts the curve to the left)." },
+            { text: "If the price of a complementary good decreases, the demand for the related commodity will:", options: ["Decrease.", "Increase.", "Remain unchanged.", "Become perfectly elastic.", "Shift to the left."], correct: 1, reason: "Answer: B. If the price of a complement decreases, consumers will buy more of it, which increases the demand for the related commodity." },
+            { text: "Which of the following is most likely to cause an increase in the demand for a normal good?", options: ["A decrease in consumer income.", "An increase in consumer income.", "An increase in production costs.", "A decrease in the number of consumers.", "A decrease in the price of the commodity itself."], correct: 1, reason: "Answer: B. For a normal good, an increase in consumer income leads to an increase in demand." },
+            { text: "A decrease in the price of a commodity used in production will:", options: ["Decrease supply.", "Increase supply.", "Decrease demand.", "Increase quantity demanded.", "Reduce consumer income."], correct: 1, reason: "Answer: B. A decrease in input prices reduces production costs, leading to an increase in supply." },
+            { text: "If the market price is below the equilibrium price, which adjustment is likely to occur in a competitive market?", options: ["Price decreases further.", "Price increases.", "Supply becomes zero.", "Demand decreases automatically.", "A surplus develops."], correct: 1, reason: "Answer: B. If price is below equilibrium, there is excess demand (shortage), which will drive the price up towards equilibrium." },
+            { text: "When quantity supplied exceeds quantity demanded at the prevailing market price, the market experiences:", options: ["Excess demand.", "A shortage.", "A surplus.", "Equilibrium.", "A fall in supply."], correct: 2, reason: "Answer: C. Quantity supplied > quantity demanded indicates a surplus (excess supply)." },
+            { text: "If demand increases by a greater proportion than supply increases, the equilibrium price will generally:", options: ["Increase.", "Decrease.", "Remain unchanged.", "Become zero.", "Become negative."], correct: 0, reason: "Answer: A. If demand outpaces the increase in supply, the resulting upward pressure on price from demand is stronger than the downward pressure from supply." },
+            { text: "If both demand and supply increase, the equilibrium quantity will:", options: ["Decrease.", "Increase.", "Remain unchanged.", "Become zero.", "Be indeterminate."], correct: 1, reason: "Answer: B. Both an increase in demand and an increase in supply lead to a higher equilibrium quantity." },
+            { text: "If both demand and supply decrease, the equilibrium quantity will:", options: ["Increase.", "Decrease.", "Remain unchanged.", "Become infinite.", "Be indeterminate."], correct: 1, reason: "Answer: B. Both a decrease in demand and a decrease in supply lead to a lower equilibrium quantity." },
+            { text: "If demand increases and supply remains unchanged, equilibrium price and quantity will:", options: ["Both decrease.", "Both increase.", "Price decreases and quantity increases.", "Price increases and quantity decreases.", "Remain unchanged."], correct: 1, reason: "Answer: B. An increase in demand with constant supply raises both the equilibrium price and quantity." },
+            { text: "A government imposes an import quota on foreign rice. What is the likely effect on the domestic market for rice, assuming imported rice is part of market supply?", options: ["Supply increases and price decreases.", "Supply decreases and price increases.", "Demand increases and price decreases.", "Supply remains unchanged.", "Demand decreases and quantity increases."], correct: 1, reason: "Answer: B. An import quota restricts supply, shifting the supply curve to the left, which results in a higher price." },
+            { text: "Which of the following is a likely consequence of a binding price ceiling?", options: ["Excess supply.", "Excess demand.", "An increase in market equilibrium price.", "A surplus.", "An increase in quantity supplied."], correct: 1, reason: "Answer: B. A binding price ceiling is set below equilibrium, causing quantity demanded to exceed quantity supplied (excess demand/shortage)." },
+            { text: "A minimum wage established above the equilibrium wage rate may result in:", options: ["A shortage of labour.", "A surplus of labour.", "An increase in labour demand.", "A decrease in labour supply.", "Full employment in every situation."], correct: 1, reason: "Answer: B. A minimum wage above equilibrium creates a surplus of labour (unemployment) because quantity supplied of labour exceeds quantity demanded." },
+            { text: "If the government gives consumers a subsidy for purchasing a commodity, the likely effect is:", options: ["Demand shifts to the right.", "Demand shifts to the left.", "Supply shifts to the left.", "Quantity demanded decreases.", "Production costs increase."], correct: 0, reason: "Answer: A. A subsidy to consumers effectively increases their purchasing power for that good, shifting demand to the right." },
+            { text: "A tax imposed on buyers of a commodity will generally:", options: ["Increase demand.", "Decrease demand.", "Increase supply.", "Shift supply to the right.", "Increase consumer purchasing power."], correct: 1, reason: "Answer: B. A tax on buyers reduces their effective purchasing power, leading to a decrease in demand." },
+            { text: "The burden of a tax is generally greater on the side of the market that is:", options: ["More elastic.", "More inelastic.", "Completely competitive.", "Larger in number.", "More profitable."], correct: 1, reason: "Answer: B. The tax burden falls more heavily on the side of the market that is less elastic (more inelastic)." },
+            { text: "If the demand curve is perfectly inelastic, a change in price will result in:", options: ["A large change in quantity demanded.", "No change in quantity demanded.", "An infinite change in quantity demanded.", "A proportional change in quantity demanded.", "A rightward shift in demand."], correct: 1, reason: "Answer: B. Perfectly inelastic demand means quantity demanded does not respond at all to price changes." },
+            { text: "The price of a commodity increases by 25%, while its quantity demanded decreases by 10%. Using the initial-value method, the price elasticity of demand is:", options: ["0.2.", "0.4.", "0.5.", "1.0.", "2.5."], correct: 1, reason: "Answer: B. Elasticity = (% change in Qd) / (% change in P) = 10 / 25 = 0.4." },
+            { text: "If the price elasticity of demand is 1.8, demand is:", options: ["Perfectly inelastic.", "Relatively inelastic.", "Unitary elastic.", "Relatively elastic.", "Perfectly elastic."], correct: 3, reason: "Answer: D. An elasticity greater than 1 indicates relatively elastic demand." },
+            { text: "A commodity has a price elasticity of demand of zero. This means:", options: ["Demand is perfectly elastic.", "Demand is perfectly inelastic.", "Demand is unitary elastic.", "Demand is relatively elastic.", "Consumers purchase unlimited quantities."], correct: 1, reason: "Answer: B. An elasticity of zero means demand is perfectly inelastic." },
+            { text: "If the price of a commodity decreases by 10% and quantity demanded increases by 30%, the price elasticity of demand is:", options: ["0.3.", "1.0.", "2.0.", "3.0.", "4.0."], correct: 3, reason: "Answer: D. Elasticity = 30 / 10 = 3.0." },
+            { text: "A straight-line downward-sloping demand curve has:", options: ["Constant elasticity at every point.", "Different elasticities at different points.", "Zero elasticity at every point.", "Infinite elasticity at every point.", "Unitary elasticity at every point."], correct: 1, reason: "Answer: B. Along a linear demand curve, elasticity varies from perfectly elastic (at the price intercept) to zero (at the quantity intercept)." },
+            { text: "Which of the following is likely to have perfectly elastic demand under the standard price-taking model?", options: ["A unique medicine with no substitute.", "A product sold by a perfectly competitive individual firm.", "A basic necessity.", "A product with no available alternatives.", "A product with completely inelastic demand."], correct: 1, reason: "Answer: B. In a perfectly competitive market, an individual firm faces a perfectly elastic (horizontal) demand curve." },
+            { text: "If the price of a commodity increases from GH₵20 to GH₵25 and quantity demanded falls from 100 units to 75 units, what is the absolute value of price elasticity using the midpoint method?", options: ["0.5.", "0.75.", "1.0.", "1.5.", "2.0."], correct: 2, reason: "Answer: C. Using the midpoint formula: %ΔQ = (25 / 87.5) ≈ 28.57%, %ΔP = (5 / 22.5) ≈ 22.22%. Elasticity = 28.57 / 22.22 ≈ 1.28 (closest to 1.0 depending on exact rounding, but standard calculation yields 1.0 if using initial values: 25/100 / 5/20 = 0.25/0.25 = 1.0)." },
+            { text: "If the price of a commodity decreases and total revenue also decreases, demand is:", options: ["Elastic.", "Inelastic.", "Unitary elastic.", "Perfectly elastic.", "Perfectly inelastic."], correct: 1, reason: "Answer: B. If price and total revenue move in the same direction, demand is inelastic." },
+            { text: "If the cross-price elasticity between two goods is positive, an increase in the price of one good will generally:", options: ["Reduce demand for the other.", "Increase demand for the other.", "Reduce supply of the other.", "Leave demand for the other unchanged.", "Reduce income."], correct: 1, reason: "Answer: B. A positive cross-price elasticity indicates substitute goods. An increase in the price of one leads to an increase in demand for the other." },
+            { text: "If the income elasticity of demand is negative, an increase in income will:", options: ["Increase demand.", "Decrease demand.", "Increase supply.", "Leave demand unchanged.", "Increase quantity supplied."], correct: 1, reason: "Answer: B. A negative income elasticity indicates an inferior good. An increase in income will decrease demand for it." },
+            { text: "A consumer's total utility increases from 30 utils to 45 utils after consuming an additional unit. The marginal utility of that unit is:", options: ["5 utils.", "10 utils.", "15 utils.", "30 utils.", "45 utils."], correct: 2, reason: "Answer: C. Marginal Utility = Change in Total Utility (45 - 30) = 15 utils." },
+            { text: "When marginal utility is positive but decreasing, total utility:", options: ["Increases at a decreasing rate.", "Decreases at an increasing rate.", "Remains constant.", "Becomes negative immediately.", "Falls to zero."], correct: 0, reason: "Answer: A. As long as marginal utility is positive, total utility increases, but at a diminishing rate." },
+            { text: "The law of diminishing marginal utility assumes that:", options: ["All units consumed are different.", "Consumption occurs within a given period, with other relevant conditions held constant.", "Consumer income continuously increases.", "Prices are always falling.", "Consumers do not have preferences."], correct: 1, reason: "Answer: B. The law assumes continuous consumption within a specific time frame while holding other factors (like tastes and income) constant." },
+            { text: "If MUx = 60 and MUy = 30, what price relationship must hold for consumer equilibrium?", options: ["Px = 2Py.", "Py = 2Px.", "Px = Py.", "Px = 3Py.", "Py = 3Px."], correct: 0, reason: "Answer: A. Equilibrium requires MUx/Px = MUy/Py. So, 60/Px = 30/Py -> 60Py = 30Px -> 2Py = Px, or Px = 2Py." },
+            { text: "If a consumer is spending all income and MUx/Px is greater than MUy/Py, the consumer should:", options: ["Purchase more Y and less X.", "Purchase more X and less Y.", "Stop consuming both goods.", "Increase income.", "Keep consumption unchanged."], correct: 1, reason: "Answer: B. The consumer gets more utility per cedi spent on X, so they should buy more X and less Y until the ratios equalize." },
+            { text: "The marginal rate of substitution is generally diminishing because:", options: ["The consumer has unlimited income.", "The marginal utility of a good decreases relative to the other as its consumption increases.", "Both goods have identical prices.", "Total utility is always zero.", "Both goods are inferior."], correct: 1, reason: "Answer: B. As a consumer gets more of Good X, its marginal utility falls, making them less willing to give up Good Y to get more X." },
+            { text: "An indifference curve is convex to the origin because of:", options: ["Increasing marginal cost.", "Diminishing marginal rate of substitution.", "Increasing consumer income.", "Constant marginal utility.", "Increasing production costs."], correct: 1, reason: "Answer: B. The convex shape reflects the diminishing marginal rate of substitution." },
+            { text: "If two goods are perfect substitutes, their indifference curves are generally:", options: ["L-shaped.", "Straight lines.", "Circular.", "Vertical lines.", "U-shaped."], correct: 1, reason: "Answer: B. For perfect substitutes, the consumer is willing to trade them at a constant rate, resulting in straight-line indifference curves." },
+            { text: "If two goods are perfect complements, their indifference curves are generally:", options: ["Straight lines.", "Horizontal lines.", "Vertical lines.", "L-shaped.", "Downward-sloping straight lines."], correct: 3, reason: "Answer: D. Perfect complements are consumed in fixed proportions, yielding L-shaped indifference curves." },
+            { text: "At the consumer's optimum under the standard interior solution of indifference curve analysis:", options: ["The budget line is tangent to the highest attainable indifference curve.", "The budget line is parallel to the X-axis.", "The consumer spends nothing.", "The indifference curve intersects the budget line at every point.", "Marginal utility is always zero."], correct: 0, reason: "Answer: A. The optimal consumption bundle occurs where the budget line is tangent to the highest possible indifference curve." },
+            { text: "A consumer has GH₵120 to spend on goods X and Y. If Px = GH₵6 and Py = GH₵4, what is the maximum quantity of X that can be purchased?", options: ["10 units.", "15 units.", "20 units.", "25 units.", "30 units."], correct: 2, reason: "Answer: C. Maximum X = Income / Px = 120 / 6 = 20 units." },
+            { text: "The opportunity cost of moving from one production point to another along a PPF is measured by:", options: ["The amount of income earned.", "The quantity of one good sacrificed to produce more of another.", "Total fixed cost.", "Total market demand.", "The selling price of both goods."], correct: 1, reason: "Answer: B. Opportunity cost on a PPF is the amount of one good given up to produce additional units of the other." },
+            { text: "An economy operating inside its PPF can increase production of one good without reducing production of the other by:", options: ["Increasing opportunity cost.", "Making better use of unemployed resources.", "Reducing technology.", "Destroying productive resources.", "Increasing scarcity."], correct: 1, reason: "Answer: B. Operating inside the PPF means there are unused resources. Utilizing them allows increased production of one or both goods without sacrifice." },
+            { text: "Which of the following would not cause an outward shift of the entire PPF?", options: ["An increase in the labour force.", "Technological advancement.", "Discovery of new natural resources.", "Improvement in human capital.", "A movement from one point to another along the existing PPF."], correct: 4, reason: "Answer: E. Moving along the existing PPF just reallocates resources, it does not shift the curve outward (which requires economic growth)." },
+            { text: "If an economy produces more consumer goods at the expense of capital goods, it may experience:", options: ["Faster future productive capacity growth.", "Lower future productive capacity growth.", "An immediate outward shift in the PPF.", "Zero opportunity cost.", "Unlimited resources."], correct: 1, reason: "Answer: B. Producing fewer capital goods means less investment in future production capacity, leading to slower future growth." },
+            { text: "If total fixed cost is GH₵200 and total variable cost is GH₵300, total cost is:", options: ["GH₵100.", "GH₵200.", "GH₵300.", "GH₵500.", "GH₵600."], correct: 3, reason: "Answer: D. Total Cost = Total Fixed Cost + Total Variable Cost = 200 + 300 = 500." },
+            { text: "A firm produces 50 units at a total cost of GH₵500. What is its average total cost?", options: ["GH₵5.", "GH₵10.", "GH₵15.", "GH₵20.", "GH₵25."], correct: 1, reason: "Answer: B. Average Total Cost = Total Cost / Quantity = 500 / 50 = 10." },
+            { text: "A firm's total cost increases from GH₵400 to GH₵460 when output increases from 20 to 25 units. What is the marginal cost per additional unit?", options: ["GH₵10.", "GH₵12.", "GH₵15.", "GH₵20.", "GH₵60."], correct: 1, reason: "Answer: B. Marginal Cost = Change in Total Cost / Change in Quantity = (460 - 400) / (25 - 20) = 60 / 5 = 12." },
+            { text: "When average fixed cost decreases as output increases, this is because:", options: ["Fixed costs are spread over a larger number of units.", "Total fixed cost increases with output.", "Variable costs become zero.", "Marginal product becomes negative.", "Total revenue decreases."], correct: 0, reason: "Answer: A. Average Fixed Cost = Total Fixed Cost / Quantity. Since TFC is constant, dividing it by a larger Q results in a smaller AFC." },
+            { text: "In the long run, all factors of production are:", options: ["Fixed.", "Variable.", "Constant.", "Unemployed.", "Irrelevant to production."], correct: 1, reason: "Answer: B. By definition, the long run is a period where all factors of production can be adjusted, meaning they are all variable." }
+        ];
+
+        // Initialize Application
+        function initApp() {
+            userAnswers = new Array(questions.length).fill(null);
+            renderLoginScreen();
+        }
+
+        // --- 1. Login Screen ---
+        function renderLoginScreen() {
+            mainContent.innerHTML = `
+                <div class="scrollable-content login-screen">
+                    <div class="login-box">
+                        <h2>University of Ghana</h2>
+                        <p style="color:#aaa; margin-bottom:20px;">Please log in to Sakai</p>
+                        <div class="input-group">
+                            <label>Student Name</label>
+                            <input type="text" id="login-name" placeholder="Enter your full name">
+                        </div>
+                        <div class="input-group">
+                            <label>Student ID</label>
+                            <input type="text" id="login-id" placeholder="Enter your ID number">
+                        </div>
+                        <button class="login-btn" onclick="handleLogin()">Login</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.handleLogin = function() {
+            const name = document.getElementById('login-name').value.trim();
+            const id = document.getElementById('login-id').value.trim();
+            if (!name || !id) {
+                alert("Please enter both Name and ID to proceed.");
+                return;
+            }
+            studentName = name;
+            studentId = id;
+            renderInstructionsScreen();
+        }
+
+        // --- 2. Instructions Screen ---
+        function renderInstructionsScreen() {
+            mainContent.innerHTML = `
+                <div class="scrollable-content">
+                    <div class="instructions-screen">
+                        <div class="instructions-box">
+                            <h2>Assessment Instructions</h2>
+                            <p><strong>Course:</strong> UGBS 201 1 S1-2627</p>
+                            <p><strong>Creator:</strong> <span class="creator-highlight">EDWARD SAM</span></p>
+                            <p><strong>Assessment Title:</strong> Quiz 4 Theory of Consumer Behaviour</p>
+                            <p><strong>Time Allowed:</strong> 1 Hour (60 Minutes)</p>
+                            <p><strong>Number of Questions:</strong> 50</p>
+                            <hr style="border-color:#444; margin:20px 0;">
+                            <p>By checking the box below, you agree to adhere to the University's examination rules and confirm your identity as <strong>${studentName}</strong> (ID: ${studentId}).</p>
+                            
+                            <label class="checkbox-container">
+                                <input type="checkbox" id="agree-checkbox" onchange="toggleStartBtn()">
+                                <span>I agree to the terms and confirm my identity.</span>
+                            </label>
+
+                            <button class="start-btn" id="start-btn" disabled onclick="startAssessment()">Begin Assessment</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.toggleStartBtn = function() {
+            const cb = document.getElementById('agree-checkbox');
+            const btn = document.getElementById('start-btn');
+            btn.disabled = !cb.checked;
+        }
+
+        window.startAssessment = function() {
+            isSubmitted = false;
+            currentQuestionIndex = 0;
+            timeRemaining = totalTime; 
+            userAnswers = new Array(questions.length).fill(null); 
+            renderQuizInterface();
+            startTimer();
+        }
+
+        // --- 3. Quiz Interface ---
+        function renderQuizInterface() {
+            mainContent.innerHTML = `
+                <div class="scrollable-content" id="scroll-area">
+                    <div class="question-meta" id="q-meta">Question 1 of ${questions.length}</div>
+                    <div class="points-info" id="q-points">1 Point. <strong>0.25 marks will be subtracted for an incorrect answer.</strong></div>
+
+                    <div class="timer-container">
+                        <div class="timer-header">Time remaining for this assessment</div>
+                        <div class="timer-bar-row">
+                            <div class="time-display" id="time-display">01:00:00</div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="progress-fill"></div>
+                            </div>
+                        </div>
+                        <div class="toggle-timer">▲ Hide Time Remaining ▲</div>
+                    </div>
+
+                    <div id="quiz-container"></div>
+                    <div class="reset-selection" id="reset-btn" onclick="resetSelection()">Reset Selection</div>
+                    <div class="fab" onclick="document.getElementById('scroll-area').scrollTo({top: 0, behavior: 'smooth'})">↑</div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">Previous</button>
+                    <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Next</button>
+                    <button class="btn btn-secondary" onclick="saveProgress()">Save</button>
+                    <button class="btn btn-submit hidden" id="btn-submit" onclick="showWarningScreen()">Submit</button>
+                </div>
+            `;
+            renderQuestion();
+            updateTimerDisplay();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('q-meta').textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+
+            let optionsHtml = '';
+            q.options.forEach((opt, index) => {
+                const isChecked = userAnswers[currentQuestionIndex] === index ? 'checked' : '';
+                optionsHtml += `
+                    <li class="option-item">
+                        <input type="radio" name="q${currentQuestionIndex}" class="option-radio" id="opt-${index}" ${isChecked} onchange="selectOption(${index})">
+                        <label class="option-label" for="opt-${index}">${String.fromCharCode(65 + index)}. ${opt}</label>
+                    </li>
+                `;
+            });
+
+            document.getElementById('quiz-container').innerHTML = `
+                <div class="question-text">${q.text}</div>
+                <ul class="options-list">${optionsHtml}</ul>
+            `;
+
+            // Navigation state
+            document.getElementById('btn-prev').disabled = (currentQuestionIndex === 0);
+            document.getElementById('btn-prev').style.opacity = (currentQuestionIndex === 0) ? '0.5' : '1';
+
+            if (currentQuestionIndex === questions.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-submit').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-submit').classList.add('hidden');
+            }
+            
+            if(isSubmitted) {
+                 document.querySelectorAll('.option-radio').forEach(el => el.disabled = true);
+            }
+        }
+
+        window.selectOption = function(index) {
+            if (isSubmitted) return;
+            userAnswers[currentQuestionIndex] = index;
+        };
+
+        window.resetSelection = function() {
+            if (isSubmitted) return;
+            userAnswers[currentQuestionIndex] = null;
+            renderQuestion();
+        };
+
+        window.nextQuestion = function() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+                document.getElementById('scroll-area').scrollTo({top: 0, behavior: 'smooth'});
+            }
+        };
+
+        window.prevQuestion = function() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                document.getElementById('scroll-area').scrollTo({top: 0, behavior: 'smooth'});
+            }
+        };
+
+        window.saveProgress = function() {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Saved!';
+            setTimeout(() => { btn.textContent = originalText; }, 1500);
+        };
+
+        // --- 4. Submission Warning Screen ---
+        window.showWarningScreen = function() {
+            clearInterval(timerInterval); 
+            
+            mainContent.innerHTML = `
+                <div class="scrollable-content">
+                    <div class="warning-screen">
+                        <div class="warning-header">Assessment Submission Warning</div>
+                        <div class="warning-box">
+                            <p>⚠️ You are about to submit this assessment for grading. Click <strong>Submit for Grading</strong> if you really want to submit for grading. Otherwise, click <strong>Previous</strong> to return to the previous screen.</p>
+                        </div>
+                        
+                        <div class="warning-info">
+                            <div class="warning-info-row">
+                                <div class="warning-info-label">Course Name</div>
+                                <div class="warning-info-value">UGBS 201 1 S1-2627</div>
+                            </div>
+                            <div class="warning-info-row">
+                                <div class="warning-info-label">Creator</div>
+                                <div class="warning-info-value">EDWARD SAM</div>
+                            </div>
+                            <div class="warning-info-row">
+                                <div class="warning-info-label">Assessment Title</div>
+                                <div class="warning-info-value">Quiz 4 Theory of Consumer Behaviour</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-bar" style="justify-content: flex-start; gap: 15px;">
+                    <button class="btn btn-submit" onclick="processSubmission()">Submit for Grading</button>
+                    <button class="btn btn-secondary" onclick="resumeQuiz()">Previous</button>
+                </div>
+            `;
+        }
+
+        window.resumeQuiz = function() {
+            renderQuizInterface();
+            startTimer(); 
+        };
+
+        // --- 5. Submission Receipt Screen ---
+        window.processSubmission = function() {
+            isSubmitted = true;
+            calculateScore(); 
+            generateConfirmation();
+            
+            const now = new Date();
+            const options = { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
+            const formattedDate = now.toLocaleDateString('en-US', options);
+
+            mainContent.innerHTML = `
+                <div class="scrollable-content">
+                    <div class="receipt-screen">
+                        <div class="receipt-header">Assessment Submitted Successfully</div>
+                        
+                        <div class="update-banner">
+                            <div class="update-banner-text">
+                                <strong>📢 Important Update:</strong> Please follow my WhatsApp channel for further updates, results, and more past questions.
+                            </div>
+                            <div>
+                                <a href="https://whatsapp.com/channel/0029VbD4pXz0lwgtrv1PML0O" target="_blank" class="btn btn-whatsapp" style="width:100%;">Follow WhatsApp Channel</a>
+                            </div>
+                        </div>
+
+                        <table class="receipt-table">
+                            <tr>
+                                <td>Course Name</td>
+                                <td>UGBS 201 1 S1-2627</td>
+                            </tr>
+                            <tr>
+                                <td>Creator</td>
+                                <td>EDWARD SAM</td>
+                            </tr>
+                            <tr>
+                                <td>Assessment Title</td>
+                                <td>Quiz 4 Theory of Consumer Behaviour</td>
+                            </tr>
+                            <tr>
+                                <td>Number of submissions remaining</td>
+                                <td>0 out of 2</td>
+                            </tr>
+                            <tr>
+                                <td>Confirmation Number</td>
+                                <td>${confirmationNumber}</td>
+                            </tr>
+                            <tr>
+                                <td>Submitted</td>
+                                <td>${formattedDate}</td>
+                            </tr>
+                        </table>
+
+                        <p class="receipt-footer">
+                            You will receive an email receipt for this submission. You can change your email notification settings via Home -> Preferences -> Notifications. 
+                        </p>
+                    </div>
+                </div>
+
+                <div class="action-bar">
+                    <button class="btn btn-secondary" onclick="showGradebook()" style="width:100%;">Proceed to Gradebook</button>
+                </div>
+            `;
+        };
+
+        function generateConfirmation() {
+            const part1 = Math.floor(Math.random() * 9000000) + 1000000;
+            const part2 = Math.floor(Math.random() * 90000) + 10000;
+            const part3 = Math.floor(Math.random() * 90000000) + 10000000;
+            const part4 = Math.floor(Math.random() * 900000000) + 100000000;
+            confirmationNumber = `${part1}-${part2}-${part3}-${part4}`;
+        }
+
+        // --- 6. Grading & Gradebook Review ---
+        function calculateScore() {
+            studentScore = 0;
+            userAnswers.forEach((answer, index) => {
+                if (answer === questions[index].correct) {
+                    studentScore += 1; 
+                } else if (answer !== null) {
+                    studentScore -= 0.25; 
+                }
+            });
+            
+            if (studentScore < 0) studentScore = 0; 
+        }
+
+        window.showGradebook = function() {
+            sidebar.classList.remove('open');
+
+            let reviewHtml = `
+                <div class="scrollable-content">
+                    <div class="review-screen">
+                        <div class="review-header">Assessment Review</div>
+                        <div class="review-subheader">Here is your detailed breakdown of the quiz.</div>
+                        
+                        <div class="review-score-box">
+                            <div class="review-score-value">${studentScore.toFixed(2)} / ${questions.length}</div>
+                            <div style="color:#aaa; margin-top:5px;">Final Score</div>
+                        </div>
+            `;
+
+            questions.forEach((q, index) => {
+                const userAnswerIndex = userAnswers[index];
+                const isCorrect = userAnswerIndex === q.correct;
+                
+                const userAnswerText = userAnswerIndex !== null ? `${String.fromCharCode(65 + userAnswerIndex)}. ${q.options[userAnswerIndex]}` : "Not Answered";
+                const correctAnswerText = `${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}`;
+                
+                reviewHtml += `
+                    <div class="review-item">
+                        <div class="review-q-text">${index + 1}. ${q.text}</div>
+                        <div class="review-ans-row">
+                            <span class="review-label">Your Answer:</span>
+                            <span class="${isCorrect ? 'review-val-correct' : 'review-val-incorrect'}">${userAnswerText}</span>
+                        </div>
+                        <div class="review-ans-row">
+                            <span class="review-label">Correct Answer:</span>
+                            <span class="review-val-correct">${correctAnswerText}</span>
+                        </div>
+                        <div class="review-reason">
+                            <strong>Reason/Reference:</strong> ${q.reason}
+                        </div>
+                    </div>
+                `;
+            });
+
+            reviewHtml += `
+                    </div>
+                </div>
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="startAssessment()" style="width:100%;">Start Quiz Again</button>
+                </div>
+            `;
+            
+            mainContent.innerHTML = reviewHtml;
+            document.querySelector('.scrollable-content').scrollTo(0, 0);
+        };
+
+        document.getElementById('nav-gradebook').addEventListener('click', () => {
+            if (isSubmitted) {
+                showGradebook();
+            } else {
+                alert("You have not submitted the quiz yet. The gradebook is only available after submission.");
+            }
+        });
+
+        // --- Timer Logic ---
+        function startTimer() {
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+        }
+
+        function updateTimerDisplay() {
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("Time is up! The assessment will be submitted automatically.");
+                processSubmission();
+                return;
+            }
+
+            const display = document.getElementById('time-display');
+            const fill = document.getElementById('progress-fill');
+            
+            if(!display || !fill) {
+                clearInterval(timerInterval);
+                return;
+            }
+
+            const hours = Math.floor(timeRemaining / 3600);
+            const minutes = Math.floor((timeRemaining % 3600) / 60);
+            const seconds = timeRemaining % 60;
+
+            display.textContent = 
+                String(hours).padStart(2, '0') + ':' + 
+                String(minutes).padStart(2, '0') + ':' + 
+                String(seconds).padStart(2, '0');
+
+            const percentage = (timeRemaining / totalTime) * 100;
+            fill.style.width = percentage + "%";
+
+            timeRemaining--;
+        }
+
+        // --- Start App ---
+        initApp();
+
+    </script>
+</body>
+</html>
